@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Mandate Timeline - Gantt Chart</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .author {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dropdown-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #34495e;
+        }
+
+        select {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 2px solid #bdc3c7;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:hover {
+            border-color: #3498db;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: #bdc3c7;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: #3498db;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(26px);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            background: #3498db;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .gantt-wrapper {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            background: white;
+        }
+
+        .gantt-container {
+            position: relative;
+            min-width: 1200px;
+            padding: 20px;
+        }
+
+        .gantt-header {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 0;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+        }
+
+        .task-column {
+            width: 300px;
+            padding: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .description-column {
+            width: 350px;
+            padding: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .progress-column {
+            width: 80px;
+            padding: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            border-right: 1px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .timeline-header {
+            flex: 1;
+            display: flex;
+            position: relative;
+        }
+
+        .time-header {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            font-weight: 600;
+            color: #34495e;
+            border-right: 1px solid #e0e0e0;
+            font-size: 13px;
+        }
+
+        .version-section {
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .version-header {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            color: white;
+            padding: 12px 20px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .version-header:hover {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+        }
+
+        .version-toggle {
+            font-size: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .version-section.collapsed .version-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .version-content {
+            max-height: 1000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .version-section.collapsed .version-content {
+            max-height: 0;
+        }
+
+        .gantt-row {
+            display: flex;
+            align-items: center;
+            min-height: 50px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.3s ease;
+        }
+
+        .gantt-row:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+
+        .task-name {
+            width: 300px;
+            padding: 10px;
+            font-size: 14px;
+            color: #2c3e50;
+            border-right: 1px solid #e0e0e0;
+            font-weight: 500;
+        }
+
+        .task-description {
+            width: 350px;
+            padding: 10px;
+            font-size: 13px;
+            color: #7f8c8d;
+            border-right: 1px solid #e0e0e0;
+            line-height: 1.4;
+        }
+
+        .progress-cell {
+            width: 80px;
+            padding: 10px;
+            font-size: 13px;
+            color: #2c3e50;
+            border-right: 1px solid #e0e0e0;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .timeline {
+            flex: 1;
+            position: relative;
+            height: 40px;
+        }
+
+        .task-bar-container {
+            position: absolute;
+            height: 32px;
+            top: 4px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .task-bar-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .task-bar {
+            position: absolute;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            font-size: 12px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .task-bar-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            z-index: 5;
+        }
+
+        .phase-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .phase-2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .phase-3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .today-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e74c3c;
+            z-index: 3;
+            opacity: 0.8;
+        }
+
+        .today-label {
+            position: absolute;
+            top: -25px;
+            background: #e74c3c;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            transform: translateX(-50%);
+        }
+
+        .grid-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: #f0f0f0;
+            z-index: 1;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            max-width: 350px;
+        }
+
+        .tooltip.active {
+            opacity: 1;
+        }
+
+        .tooltip-progress {
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .tooltip-progress-bar {
+            height: 100%;
+            background: #2ecc71;
+            transition: width 0.3s ease;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading-message {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 20px;
+            color: #e74c3c;
+            background: #fee;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .control-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .task-column, .task-name {
+                width: 200px;
+            }
+            
+            .description-column, .task-description {
+                width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="author">Manuel Jude Kirupakaran</div>
+        <h1>Bank Mandate Timeline - Gantt Chart</h1>
+        
+        <div class="controls">
+            <div class="control-group">
+                <div class="dropdown-container">
+                    <label for="viewType">View:</label>
+                    <select id="viewType">
+                        <option value="monthly">Monthly</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="daily">Daily</option>
+                    </select>
+                </div>
+                
+                <button class="btn" id="toggleDescription">Hide Description</button>
+                <button class="btn" id="toggleProgress">Show Progress</button>
+            </div>
+            
+            <div class="toggle-container">
+                <label>Show Today Line:</label>
+                <div class="toggle-switch" id="todayToggle">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color phase-1"></div>
+                <span>Phase 1</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color phase-2"></div>
+                <span>Phase 2</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color phase-3"></div>
+                <span>Phase 3</span>
+            </div>
+        </div>
+        
+        <div class="gantt-wrapper">
+            <div class="gantt-container">
+                <div class="gantt-header">
+                    <div class="task-column">Task</div>
+                    <div class="description-column" id="descriptionHeader">Description</div>
+                    <div class="progress-column hidden" id="progressHeader">Progress</div>
+                    <div class="timeline-header" id="timeline-header">
+                        <!-- Time headers will be generated dynamically -->
+                    </div>
+                </div>
+                <div id="gantt-body">
+                    <div class="loading-message">Loading data from GitHub...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // State management
+        let showTodayLine = false;
+        let showDescription = true;
+        let showProgress = false;
+        let currentView = 'monthly';
+        let tasks = [];
+        let minDate = null;
+        let maxDate = null;
+
+        // GitHub CSV URL - Update this with your actual GitHub raw URL
+        const GITHUB_CSV_URL = 'https://raw.githubusercontent.com/Manuela684/BankMandatesTimeline/main/Bank_Mandates_Project_Gantt.csv';
+
+        // Load CSV from GitHub
+        async function loadCSVFromGitHub() {
+            try {
+                const response = await fetch(GITHUB_CSV_URL);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const csvData = await response.text();
+                tasks = parseCSV(csvData);
+                
+                if (tasks.length === 0) {
+                    showError('No data found in CSV file');
+                    return;
+                }
+                
+                // Process tasks and find date range
+                processTasks();
+                renderGantt();
+            } catch (error) {
+                console.error('Error loading CSV:', error);
+                showError(`Failed to load CSV from GitHub: ${error.message}<br><br>
+                    Please ensure:<br>
+                    1. The GitHub URL is correct<br>
+                    2. The repository is public<br>
+                    3. You're using the raw.githubusercontent.com URL<br><br>
+                    Update the GITHUB_CSV_URL in the code with your actual GitHub raw file URL.`);
+            }
+        }
+
+        // Parse CSV
+        function parseCSV(csv) {
+            const lines = csv.trim().split('\n');
+            const headers = lines[0].split(',').map(h => h.trim());
+            const data = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                const values = [];
+                let current = '';
+                let inQuotes = false;
+                
+                for (let j = 0; j < lines[i].length; j++) {
+                    const char = lines[i][j];
+                    
+                    if (char === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (char === ',' && !inQuotes) {
+                        values.push(current.trim());
+                        current = '';
+                    } else {
+                        current += char;
+                    }
+                }
+                values.push(current.trim());
+                
+                const row = {};
+                headers.forEach((header, index) => {
+                    row[header] = values[index] || '';
+                });
+                data.push(row);
+            }
+            
+            return data;
+        }
+
+        // Process tasks
+        function processTasks() {
+            minDate = null;
+            maxDate = null;
+            
+            tasks.forEach(task => {
+                // Parse dates - handle different date formats
+                task.startDate = parseDate(task.Start);
+                task.endDate = parseDate(task.End);
+                
+                // Parse progress
+                const progressStr = task.Progress || '0%';
+                task.progressValue = parseInt(progressStr.replace('%', '')) || 0;
+                
+                // Ensure version is a string
+                task.Version = task.Version || '1';
+                
+                if (!minDate || task.startDate < minDate) minDate = task.startDate;
+                if (!maxDate || task.endDate > maxDate) maxDate = task.endDate;
+            });
+            
+            // Add padding to dates
+            minDate = new Date(minDate);
+            minDate.setDate(minDate.getDate() - 7);
+            maxDate = new Date(maxDate);
+            maxDate.setDate(maxDate.getDate() + 7);
+        }
+
+        // Parse date string to Date object
+        function parseDate(dateStr) {
+            // Handle different date formats
+            if (dateStr.includes('-')) {
+                // Format: 7-Jul-25 or 07-Jul-2025
+                const parts = dateStr.split('-');
+                const day = parseInt(parts[0]);
+                const monthStr = parts[1];
+                const year = parseInt(parts[2]);
+                const fullYear = year < 100 ? 2000 + year : year;
+                
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                               'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const month = months.indexOf(monthStr);
+                
+                return new Date(fullYear, month, day);
+            } else {
+                // Default parsing
+                return new Date(dateStr);
+            }
+        }
+
+        // Format date for display
+        function formatDate(date, format = 'full') {
+            const options = format === 'full' 
+                ? { month: 'short', day: 'numeric', year: 'numeric' }
+                : format === 'month' 
+                ? { month: 'short', year: 'numeric' }
+                : format === 'day'
+                ? { month: 'short', day: 'numeric' }
+                : { month: 'short', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        // Get phase class
+        function getPhaseClass(phase) {
+            const phaseNum = phase.toLowerCase().replace('phase ', '');
+            return `phase-${phaseNum}`;
+        }
+
+        // Calculate position and width for task bar
+        function calculateTaskPosition(start, end, minDate, maxDate, timelineWidth) {
+            const totalDays = (maxDate - minDate) / (1000 * 60 * 60 * 24);
+            const startDays = (start - minDate) / (1000 * 60 * 60 * 24);
+            const duration = (end - start) / (1000 * 60 * 60 * 24);
+            
+            const left = (startDays / totalDays) * timelineWidth;
+            const width = Math.max((duration / totalDays) * timelineWidth, 30);
+            
+            return { left, width };
+        }
+
+        // Generate time headers based on view type
+        function generateTimeHeaders(minDate, maxDate, viewType) {
+            const headers = [];
+            const current = new Date(minDate);
+            
+            if (viewType === 'monthly') {
+                current.setDate(1);
+                while (current <= maxDate) {
+                    headers.push({
+                        label: current.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+                        date: new Date(current),
+                        days: new Date(current.getFullYear(), current.getMonth() + 1, 0).getDate()
+                    });
+                    current.setMonth(current.getMonth() + 1);
+                }
+            } else if (viewType === 'weekly') {
+                current.setDate(current.getDate() - current.getDay() + 1);
+                while (current <= maxDate) {
+                    const weekEnd = new Date(current);
+                    weekEnd.setDate(weekEnd.getDate() + 6);
+                    headers.push({
+                        label: `Week of ${formatDate(current, 'day')}`,
+                        date: new Date(current),
+                        days: 7
+                    });
+                    current.setDate(current.getDate() + 7);
+                }
+            } else if (viewType === 'daily') {
+                while (current <= maxDate) {
+                    headers.push({
+                        label: formatDate(current, 'day'),
+                        date: new Date(current),
+                        days: 1
+                    });
+                    current.setDate(current.getDate() + 1);
+                }
+            }
+            
+            return headers;
+        }
+
+        // Group tasks by version
+        function groupTasksByVersion() {
+            const versions = {};
+            
+            tasks.forEach(task => {
+                const version = task.Version || '1';
+                if (!versions[version]) {
+                    versions[version] = [];
+                }
+                versions[version].push(task);
+            });
+            
+            return versions;
+        }
+
+        // Show error message
+        function showError(message) {
+            const ganttBody = document.getElementById('gantt-body');
+            ganttBody.innerHTML = `<div class="error-message">${message}</div>`;
+        }
+
+        // Render the Gantt chart
+        function renderGantt() {
+            const timelineHeader = document.getElementById('timeline-header');
+            const ganttBody = document.getElementById('gantt-body');
+            
+            // Clear existing content
+            timelineHeader.innerHTML = '';
+            ganttBody.innerHTML = '';
+            
+            // Generate time headers
+            const timeHeaders = generateTimeHeaders(minDate, maxDate, currentView);
+            
+            timeHeaders.forEach(header => {
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'time-header';
+                headerDiv.textContent = header.label;
+                timelineHeader.appendChild(headerDiv);
+            });
+            
+            // Group tasks by version
+            const versionGroups = groupTasksByVersion();
+            const timelineWidth = timelineHeader.offsetWidth;
+            
+            // Render each version
+            Object.keys(versionGroups).sort().forEach(version => {
+                const versionSection = document.createElement('div');
+                versionSection.className = 'version-section';
+                
+                // Version header
+                const versionHeader = document.createElement('div');
+                versionHeader.className = 'version-header';
+                versionHeader.innerHTML = `
+                    <span>Version ${version}</span>
+                    <span class="version-toggle">▼</span>
+                `;
+                
+                versionHeader.addEventListener('click', () => {
+                    versionSection.classList.toggle('collapsed');
+                });
+                
+                versionSection.appendChild(versionHeader);
+                
+                // Version content
+                const versionContent = document.createElement('div');
+                versionContent.className = 'version-content';
+                
+                // Render tasks for this version
+                versionGroups[version].forEach(task => {
+                    const row = document.createElement('div');
+                    row.className = 'gantt-row';
+                    
+                    // Task name
+                    const taskName = document.createElement('div');
+                    taskName.className = 'task-name';
+                    taskName.textContent = task.Task;
+                    row.appendChild(taskName);
+                    
+                    // Description
+                    if (showDescription) {
+                        const taskDesc = document.createElement('div');
+                        taskDesc.className = 'task-description';
+                        taskDesc.textContent = task.Description;
+                        row.appendChild(taskDesc);
+                    }
+                    
+                    // Progress
+                    if (showProgress) {
+                        const progressCell = document.createElement('div');
+                        progressCell.className = 'progress-cell';
+                        progressCell.textContent = task.Progress || '0%';
+                        row.appendChild(progressCell);
+                    }
+                    
+                    // Timeline
+                    const timeline = document.createElement('div');
+                    timeline.className = 'timeline';
+                    
+                    // Add grid lines
+                    if (currentView === 'daily' || currentView === 'weekly') {
+                        const totalDays = (maxDate - minDate) / (1000 * 60 * 60 * 24);
+                        const gridInterval = currentView === 'daily' ? 1 : 7;
+                        
+                        for (let i = 0; i <= totalDays; i += gridInterval) {
+                            const gridLine = document.createElement('div');
+                            gridLine.className = 'grid-line';
+                            gridLine.style.left = `${(i / totalDays) * timelineWidth}px`;
+                            timeline.appendChild(gridLine);
+                        }
+                    }
+                    
+                    // Task bar container
+                    const position = calculateTaskPosition(task.startDate, task.endDate, minDate, maxDate, timelineWidth);
+                    
+                    const taskBarContainer = document.createElement('div');
+                    taskBarContainer.className = 'task-bar-container';
+                    taskBarContainer.style.left = `${position.left}px`;
+                    taskBarContainer.style.width = `${position.width}px`;
+                    
+                    // Background
+                    const taskBarBg = document.createElement('div');
+                    taskBarBg.className = 'task-bar-bg';
+                    taskBarContainer.appendChild(taskBarBg);
+                    
+                    // Progress bar
+                    const taskBar = document.createElement('div');
+                    taskBar.className = `task-bar ${getPhaseClass(task.Phase)}`;
+                    taskBar.style.width = `${task.progressValue}%`;
+                    
+                    // Add text to bar
+                    const duration = Math.ceil((task.endDate - task.startDate) / (1000 * 60 * 60 * 24)) + 1;
+                    if (position.width > 60) {
+                        taskBar.textContent = `${duration} day${duration > 1 ? 's' : ''}`;
+                    }
+                    
+                    taskBarContainer.appendChild(taskBar);
+                    
+                    // Add hover tooltip
+                    taskBarContainer.addEventListener('mouseenter', (e) => {
+                        const tooltip = document.getElementById('tooltip');
+                        tooltip.innerHTML = `
+                            <strong>${task.Task}</strong><br>
+                            ${task.Description ? `<em>${task.Description}</em><br><br>` : ''}
+                            <strong>Version:</strong> ${task.Version}<br>
+                            <strong>Phase:</strong> ${task.Phase}<br>
+                            <strong>Start:</strong> ${formatDate(task.startDate)}<br>
+                            <strong>End:</strong> ${formatDate(task.endDate)}<br>
+                            <strong>Duration:</strong> ${duration} day${duration > 1 ? 's' : ''}<br>
+                            <strong>Progress:</strong> ${task.Progress || '0%'}
+                            <div class="tooltip-progress">
+                                <div class="tooltip-progress-bar" style="width: ${task.progressValue}%"></div>
+                            </div>
+                        `;
+                        tooltip.classList.add('active');
+                    });
+                    
+                    taskBarContainer.addEventListener('mousemove', (e) => {
+                        const tooltip = document.getElementById('tooltip');
+                        tooltip.style.left = `${e.pageX + 10}px`;
+                        tooltip.style.top = `${e.pageY - 40}px`;
+                    });
+                    
+                    taskBarContainer.addEventListener('mouseleave', () => {
+                        const tooltip = document.getElementById('tooltip');
+                        tooltip.classList.remove('active');
+                    });
+                    
+                    timeline.appendChild(taskBarContainer);
+                    
+                    // Add today line if enabled
+                    if (showTodayLine) {
+                        const today = new Date();
+                        if (today >= minDate && today <= maxDate) {
+                            const todayPosition = calculateTaskPosition(today, today, minDate, maxDate, timelineWidth);
+                            const todayLine = document.createElement('div');
+                            todayLine.className = 'today-line';
+                            todayLine.style.left = `${todayPosition.left}px`;
+                            
+                            const todayLabel = document.createElement('div');
+                            todayLabel.className = 'today-label';
+                            todayLabel.textContent = 'Today';
+                            todayLabel.style.left = `${todayPosition.left}px`;
+                            
+                            timeline.appendChild(todayLine);
+                            timeline.appendChild(todayLabel);
+                        }
+                    }
+                    
+                    row.appendChild(timeline);
+                    versionContent.appendChild(row);
+                });
+                
+                versionSection.appendChild(versionContent);
+                ganttBody.appendChild(versionSection);
+            });
+        }
+
+        // Event listeners
+        document.getElementById('viewType').addEventListener('change', (e) => {
+            currentView = e.target.value;
+            renderGantt();
+        });
+
+        document.getElementById('todayToggle').addEventListener('click', function() {
+            showTodayLine = !showTodayLine;
+            this.classList.toggle('active');
+            renderGantt();
+        });
+
+        document.getElementById('toggleDescription').addEventListener('click', function() {
+            showDescription = !showDescription;
+            this.textContent = showDescription ? 'Hide Description' : 'Show Description';
+            
+            const descHeader = document.getElementById('descriptionHeader');
+            if (showDescription) {
+                descHeader.classList.remove('hidden');
+            } else {
+                descHeader.classList.add('hidden');
+            }
+            
+            renderGantt();
+        });
+
+        document.getElementById('toggleProgress').addEventListener('click', function() {
+            showProgress = !showProgress;
+            this.textContent = showProgress ? 'Hide Progress' : 'Show Progress';
+            
+            const progressHeader = document.getElementById('progressHeader');
+            if (showProgress) {
+                progressHeader.classList.remove('hidden');
+            } else {
+                progressHeader.classList.add('hidden');
+            }
+            
+            renderGantt();
+        });
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            loadCSVFromGitHub();
+        });
+        
+        window.addEventListener('resize', () => {
+            if (tasks.length > 0) {
+                renderGantt();
+            }
+        });
+    </script>
+</body>
+</html>
